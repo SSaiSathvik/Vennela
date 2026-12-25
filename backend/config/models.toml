@@ -1,0 +1,43 @@
+# Model roles. Application code only ever uses ROLE names ("chat", "fast", ...).
+# Model tags live ONLY in this file. Tags below are starting points for the benchmark: check them
+# against `ollama list` and the Ollama model library before pulling, and edit freely.
+
+[providers.ollama]
+type = "ollama"
+base_url = "http://127.0.0.1:11434"   # must be a loopback address (enforced)
+connect_timeout_s = 3
+read_timeout_s = 120
+
+[roles.chat]
+provider = "ollama"
+model = "gemma3:4b"
+num_ctx = 4096            # decided: 4096 first, benchmark 8192 later
+temperature = 0.7
+keep_alive = "10m"
+fallback = ["fast"]       # tried only if the model is missing/unreachable BEFORE any text was produced
+
+[roles.fast]              # summaries and other small jobs
+provider = "ollama"
+model = "gemma3:1b"
+num_ctx = 4096
+temperature = 0.3
+keep_alive = "5m"
+
+[roles.extract]           # structured memory extraction (JSON); runs after a conversation ends or on request
+provider = "ollama"
+model = "gemma3:4b"
+num_ctx = 4096
+temperature = 0.0
+keep_alive = "5m"
+
+[roles.embed]
+provider = "ollama"
+model = "bge-m3"
+num_ctx = 2048
+keep_alive = "5m"
+
+# Candidates compared by scripts/benchmark_models.py (nothing here is loaded unless you run the benchmark).
+[benchmark]
+chat = ["gemma3:4b", "qwen3:4b", "qwen3:8b", "llama3.2:3b", "phi4-mini", "gemma3:12b"]
+fast = ["gemma3:1b", "llama3.2:1b", "qwen3:1.7b"]
+embed = ["bge-m3", "nomic-embed-text"]
