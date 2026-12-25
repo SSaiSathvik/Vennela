@@ -6,6 +6,29 @@ Vennela is a local AI chat assistant built with Python, FastAPI and Ollama. A te
 
 **What happens if a timeout occurs halfway through an answer?** Vennela preserves the partial reply and reports the interruption. Switching models at that point could combine two incompatible answers. See the [fallback logic](backend/app/modules/llm/service.py) and [tests for both cases](backend/tests/test_chat_api.py).
 
+## Watch the fallback
+
+![Terminal replay with a simulated Ollama endpoint showing 4B alone and the 4B to 1B fallback](demo.gif)
+
+Run `python demo.py` in `backend/` after installation. The real routing service calls a local test server with scripted responses. The first request succeeds on 4B. In the second scenario the server reports 4B missing, so the service retries on 1B. Playback is paced for readability. The [endpoint tests](backend/tests/test_chat_api.py) cover timeouts before and after the first text.
+
+## Gemma 3 comparison
+
+The saved December 10, 2026 Ollama run used Windows 11, 12 logical CPUs, a 4,096-token context and a 200-token generation limit. Both models received the same 11 prompts, including English, Telugu, mixed-language study questions and structured output. Each row below averages the [per-prompt timings](timing.csv).
+
+| Model and role | First token | Generation |
+|---|---:|---:|
+| Gemma 3 4B · chat | 1,042 ms | 14.7 tokens/s |
+| Gemma 3 1B · fast | 608 ms | 41.5 tokens/s |
+
+**Response example — binary search.** Both models returned O(log n) when asked for the time complexity on a sorted array. On an ascending array, a target above the midpoint belongs in the right half. The 4B response followed that rule. The faster 1B response reversed the two directions. This single example illustrates why throughput alone cannot establish answer quality.
+
+These are historical measurements from one machine, with different role settings. The demonstration above uses no model weights. For a fresh comparison under a common role, run the following from `backend/` with both models installed.
+
+```sh
+python scripts/benchmark_models.py --roles chat --models gemma3:4b,gemma3:1b
+```
+
 ## How it works
 
 1. The [terminal client](backend/scripts/chat.py) signs in to a single-user FastAPI server on localhost. Each prompt is independent. The client and API keep no conversation history.

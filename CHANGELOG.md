@@ -1,5 +1,9 @@
 # Changelog
 
+## Model comparison and demo
+
+Added a local service replay and aggregated Gemma 3 timing evidence. The demo uses scripted replies and the timing table comes from a separate Ollama benchmark.
+
 ## 0.2.2 - model discovery, benchmark accuracy (approved fixes; no change to Ollama request/response code or production limits)
 - Root cause of "bge-m3 not installed": Ollama lists untagged models as `name:latest`; config said `name`; three places compared names exactly (service status, fake provider, benchmark). New shared helper `app/modules/llm/names.py` (`normalize_model_name`, `same_model`, `is_installed`) now used by all three. Explicit tags are untouched; a bare name never matches another tag.
 - Benchmark: model memory now matched by full normalized identity (the old match on the name before ':' could attribute another model's size); the key is now `model_memory_mb` (Ollama's per-model size, not system RAM), the raw `/api/ps` entries are saved as `ps_entries`, and whole-machine RAM is recorded separately (best effort, standard library only).
