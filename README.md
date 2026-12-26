@@ -1,6 +1,6 @@
 # Vennela
 
-[![Offline tests](https://github.com/SSaiSathvik/Vennela/actions/workflows/tests.yml/badge.svg)](https://github.com/SSaiSathvik/Vennela/actions/workflows/tests.yml)
+[![Verification](https://github.com/SSaiSathvik/Vennela/actions/workflows/tests.yml/badge.svg)](https://github.com/SSaiSathvik/Vennela/actions/workflows/tests.yml) ![Stack](https://img.shields.io/badge/Python-FastAPI%20%C2%B7%20Ollama-494484) [![Try the chat simulation](https://img.shields.io/badge/Try%20the%20chat%20simulation-166564)](https://ssaisathvik.github.io/#vennela)
 
 Vennela is a local AI chat assistant built with Python, FastAPI and Ollama. A terminal client streams replies from Gemma 3 4B. If the model times out before sending any text, Vennela retries the request with Gemma 3 1B.
 
